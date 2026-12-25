@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send Me Malt, a Christmas gift page</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#d6001c;--deep:#8f0014;--blush:#fff0f1}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#2a0a0f;font:500 17px/1.55 Outfit,sans-serif;overflow-x:hidden}
+main{max-width:30rem;margin:auto;padding:0 1rem 1rem}
+h1,h2{font-family:Pacifico,cursive;font-weight:400;line-height:1.35}
+h2{color:var(--red);font-size:1.6rem;margin:1.6rem 0 .6rem;text-align:center}
+.board{position:relative;margin:0 -1rem;padding:5.5rem 1.4rem 9rem;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0,#ff2440,var(--red) 45%,var(--deep));overflow:hidden}
+.board h1{font-size:clamp(2.4rem,12vw,3.4rem);margin:0;overflow-wrap:anywhere;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
+.board p{white-space:pre-line;overflow-wrap:anywhere;position:relative}
+.scene{position:absolute;left:0;bottom:-1px;width:100%;height:8.5rem}
+.tree{transform-box:fill-box;transform-origin:bottom;animation:sway 4s ease-in-out infinite alternate}
+.bauble{position:absolute;top:0;width:2px;background:#fff9;transform-origin:top;animation:swing 2.6s ease-in-out infinite alternate}
+.bauble:after{content:"";position:absolute;bottom:-26px;left:-13px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffc4cb 45%,#ff5266)}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+button,.btn,input,textarea{font:inherit;width:100%;border:1.5px solid #f3c3c8;border-radius:14px;padding:.8rem;background:#fff;color:inherit}
+button,.btn{cursor:pointer;font-weight:700;display:block;text-align:center;text-decoration:none;transition:transform .2s,box-shadow .2s}
+button:active,.btn:active{transform:scale(.95)}
+.picks button{min-height:7rem;box-shadow:0 8px 20px #d6001c14}
+.picks span{display:block;font-size:2.4rem}
+.picks button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;transform:translateY(-4px);box-shadow:0 12px 24px #d6001c55}
+[aria-pressed=true] span{animation:wiggle .6s}
+.go{position:relative;overflow:hidden;background:var(--red);border-color:var(--red);color:#fff;margin-top:.8rem;border-radius:99px}
+.go:after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,#fff6,transparent);animation:shine 3s infinite}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.slip{background:var(--blush);border-radius:22px;padding:1.2rem;margin-top:1.2rem;text-align:center;overflow-wrap:anywhere}
+.num{font-size:2.1rem;font-weight:800;color:var(--red);letter-spacing:.08em}
+label{display:block;margin-top:.9rem;font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.bit{position:fixed;z-index:10;pointer-events:none;font-size:1.4rem}
+[hidden]{display:none!important}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes wiggle{25%{transform:rotate(-18deg) scale(1.25)}65%{transform:rotate(14deg) scale(1.2)}}
+@keyframes shine{60%,100%{left:120%}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<section id="gift" hidden>
+  <div class="board"><h1 id="title"></h1><p id="msg"></p></div>
+  <h2>What are you sending?</h2>
+  <div class="picks" id="picks"></div>
+  <label for="amt">Amount (any amount works)</label>
+  <input id="amt" type="number" min="1" inputmode="numeric">
+  <div class="slip">
+    <div id="bank"></div>
+    <div class="num" id="acct"></div>
+    <strong id="holder"></strong>
+    <p>Check that your bank app shows this same name before you send.</p>
+    <button class="go" id="copy">Copy account number</button>
+    <a class="btn go" id="pay" target="_blank" rel="noopener noreferrer">Pay online instead</a>
+  </div>
+  <button class="go" id="share">Share this page on WhatsApp</button>
+  <p><button id="mine">Make your own gift page</button></p>
+</section>
+
+<section id="make" hidden>
+  <div class="board"><h1>Send me malt</h1><p>It’s Christmas. Put your account on a signboard, post the link, and let your people bless you.</p></div>
+  <h2>Paint your signboard</h2>
+  <form id="form">
+    <label>Your name<input name="n" required maxlength="30"></label>
+    <label>Your message<textarea name="m" rows="3" maxlength="240" required>Abeg, this December no be small. Send me malt, send me chicken money, send anything. God go bless your pocket.</textarea></label>
+    <label>Bank or wallet<input name="b" required maxlength="40" placeholder="e.g. your bank’s name"></label>
+    <label>Account number<input name="a" required inputmode="numeric" pattern="[0-9]{6,20}" title="Digits only, 6 to 20"></label>
+    <label>Name on the account<input name="h" required maxlength="60"></label>
+    <label>Payment link, if you have one<input name="p" type="url" pattern="https://.*" placeholder="https://"></label>
+    <p>Anyone with your link can see these details. Never add a PIN, BVN or password.</p>
+    <button class="go">Make my link</button>
+  </form>
+  <div class="slip" id="done" hidden>
+    <p>Your page is ready. Copy this link and post it.</p>
+    <input id="link" readonly>
+    <button class="go" id="copylink">Copy link</button>
+    <a class="btn go" id="see">See my page</a>
+  </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+async function copy(text,btn){
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied';burst(btn)}
+  catch{btn.textContent='Press and hold the number to copy'}
+}
+const icons=['🍺','☕','🍗','🎁'];
+const gifts=[['Send me malt',1000],['Buy me coffee',2500],['Chicken for Christmas',7000],['Any amount','']];
+function show(){
+  let d=null;
+  try{if(location.hash.startsWith('#g='))d=dec(location.hash.slice(3))}catch{}
+  const ok=d&&d.n&&d.a;
+  $('gift').hidden=!ok;$('make').hidden=!!ok;
+  scrollTo(0,0);
+  if(!ok)return;
+  $('title').textContent=d.n+'’s Christmas';
+  $('msg').textContent=d.m;$('bank').textContent=d.b;$('acct').textContent=d.a;$('holder').textContent=d.h;
+  const safe=/^https:\/\//i.test(d.p||'');
+  $('pay').hidden=!safe;if(safe)$('pay').href=d.p;
+  $('picks').replaceChildren(...gifts.map(([name,v])=>{
+    const b=document.createElement('button');
+    const i=document.createElement('span');i.textContent=icons[gifts.findIndex(g=>g[0]===name)];
+    b.append(i,v?name+', ₦'+v.toLocaleString():name);
+    b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{[...$('picks').children].forEach(c=>c.setAttribute('aria-pressed',c===b));$('amt').value=v;if(!v)$('amt').focus()};
+    return b;
+  }));
+  $('amt').value='';
+  $('copy').textContent='Copy account number';
+  $('copy').onclick=()=>copy(d.a,$('copy'));
+  $('share').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('Bless me this Christmas 🎄 '+location.href));
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const url=location.href.split('#')[0]+'#g='+enc(Object.fromEntries(new FormData(e.target)));
+  $('link').value=url;$('see').href=url;$('done').hidden=false;
+  $('copylink').textContent='Copy link';
+  $('done').scrollIntoView();
+};
+$('copylink').onclick=()=>copy($('link').value,$('copylink'));
+$('mine').onclick=()=>{history.pushState('',document.title,location.pathname);show()};
+onhashchange=onpopstate=show;
+
+function burst(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<18;i++){
+    const p=document.createElement('i');p.className='bit';p.textContent=['🎄','🎁','❤️','✨'][i%4];
+    p.style.left=r.left+r.width/2+'px';p.style.top=r.top+'px';document.body.append(p);
+    p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.random()*260-130}px,${-60-Math.random()*200}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>p.remove();
+  }
+}
+const tree=(x,k,f,d)=>`<g transform="translate(${x} 130) scale(${k})"><g class="tree" style="animation-delay:-${d}s"><path fill="${f}" d="M0-100 22-66H10L32-36H18L42-6H-42L-18-36H-32L-10-66H-22Z"/><path fill="#8f0014" d="M-6-6h12v14H-6z"/><circle cy="-100" r="5" fill="#fff"/><g fill="#d6001c"><circle cx="-8" cy="-58" r="3.5"/><circle cx="10" cy="-34" r="3.5"/><circle cx="-18" cy="-16" r="3.5"/></g></g></g>`;
+document.querySelectorAll('.board').forEach(b=>{
+  b.insertAdjacentHTML('beforeend',`<svg class="scene" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${tree(45,.9,'#fff',0)}${tree(105,.6,'#ffc4cb',1)}${tree(300,.7,'#ffc4cb',2)}${tree(355,1.05,'#fff',3)}<path fill="#fff" d="M0 118Q100 95 200 122T400 112V140H0Z"/></svg>`);
+  [[8,38],[20,62],[80,58],[92,34]].forEach(([x,h],i)=>b.insertAdjacentHTML('beforeend',`<i class="bauble" style="left:${x}%;height:${h}px;animation-delay:-${i*.7}s"></i>`));
+});
+const c=$('snow'),g=c.getContext('2d');
+const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1.5+Math.random()*3,v:.0006+Math.random()*.0014}));
+const size=()=>{c.width=innerWidth;c.height=innerHeight};
+size();addEventListener('resize',size);
+(function fall(t){
+  g.clearRect(0,0,c.width,c.height);
+  for(const f of flakes){
+    f.y=(f.y+f.v)%1;
+    g.beginPath();g.arc(f.x*c.width+Math.sin(t/900+f.r*9)*14,f.y*c.height,f.r,0,7);
+    g.fillStyle='#fff';g.strokeStyle='#e8a3ac';g.lineWidth=.8;g.fill();g.stroke();
+  }
+  requestAnimationFrame(fall);
+})(0);
+show();
+</script>
+</body>
+</html>
